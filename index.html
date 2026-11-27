@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080612">
+<title>A Rose for Divine</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;width:100%;font-family:Georgia,"Times New Roman",serif}
+body{min-height:100svh;overflow-x:hidden;color:#f8e9ed;background:#05040d}
+.space{position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 50% 43%,rgba(85,39,100,.34),transparent 33%),radial-gradient(ellipse at 17% 24%,rgba(54,55,122,.24),transparent 35%),radial-gradient(ellipse at 83% 69%,rgba(104,25,70,.19),transparent 36%),linear-gradient(150deg,#080611,#10091b 48%,#05040b)}
+.space:before,.space:after{content:"";position:absolute;inset:-20%;background-repeat:repeat;pointer-events:none}
+.space:before{opacity:.7;background-image:radial-gradient(1px 1px at 20px 30px,#fff 98%,transparent),radial-gradient(1px 1px at 110px 90px,#d9d8ff 98%,transparent),radial-gradient(2px 2px at 180px 40px,#fff 98%,transparent),radial-gradient(1px 1px at 240px 150px,#ffd9e6 98%,transparent);background-size:290px 210px;animation:drift 95s linear infinite}
+.space:after{opacity:.38;background-image:radial-gradient(1px 1px at 50px 80px,#fff 98%,transparent),radial-gradient(1px 1px at 170px 190px,#c6bfff 98%,transparent);background-size:230px 260px;animation:drift 140s linear infinite reverse}
+@keyframes drift{to{transform:translate3d(4%,2%,0)}}
+.nebula{position:absolute;width:75vw;height:45vw;max-height:480px;left:50%;top:35%;transform:translate(-50%,-50%);border-radius:50%;filter:blur(65px);background:conic-gradient(from 30deg,transparent,#35205244,#8b315744,transparent,#293c7b33,transparent);opacity:.7}
+main{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 18px 24px;text-align:center}
+.kicker{font:10px/1.5 Arial,sans-serif;letter-spacing:.38em;text-transform:uppercase;color:#cda9bb;margin-bottom:10px;opacity:.9}
+h1{font-weight:400;font-size:clamp(29px,5.3vw,47px);letter-spacing:.02em;margin:0;text-shadow:0 0 35px #f14b7650}
+.subtitle{font:11px Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#bfa6b9;margin:12px 0 0}
+.flower-stage{width:min(92vw,440px);height:min(64vh,590px);min-height:340px;position:relative;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;outline:none}
+.flower-stage:focus-visible{outline:1px solid #f7c4d2;outline-offset:6px;border-radius:50%}
+.halo{position:absolute;width:60%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#f12d5930,transparent 68%);filter:blur(14px);opacity:.25;transition:opacity 4s,transform 5s}
+.flower-stage.blooming .halo{opacity:1;transform:scale(1.55)}
+.rose{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;filter:drop-shadow(0 20px 24px #0009);pointer-events:none;transform:scale(.97);transform-origin:50% 58%}
+.flower-stage.blooming .rose{opacity:1;animation:rose-arrive 8.4s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rose-arrive{0%{transform:scale(.97)}100%{transform:scale(1.035)}}
+.message{max-width:650px;margin:-5px auto 0;opacity:0;transform:translateY(17px);transition:opacity 2.4s,transform 2.4s}
+.blooming~.message{opacity:1;transform:translateY(0);transition-delay:7.7s}
+.message p{font-size:clamp(17px,2.5vw,22px);line-height:1.72;margin:0;color:#f6e8ec;text-shadow:0 2px 20px #0008}
+.signature{font:10px Arial,sans-serif;letter-spacing:.34em;text-transform:uppercase;color:#c99eae;margin-top:17px}
+.tap-hint{font:10px Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#bda2b5;margin-top:15px;opacity:.8;transition:opacity .8s}
+.blooming~.tap-hint{opacity:0;pointer-events:none}
+@media(max-height:700px){main{padding-top:16px}.flower-stage{height:53vh;min-height:275px}.message p{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.space:before,.space:after{animation:none}.flower-stage.blooming .rose{animation:none}}
+</style>
+</head>
+<body>
+<div class="space"><div class="nebula"></div></div>
+<main>
+ <div class="kicker">A little light in the universe</div>
+ <h1>A rose for you</h1>
+ <div class="subtitle">Especially for Divine</div>
+ <div class="flower-stage" id="flower" role="button" tabindex="0" aria-label="Touch to watch the rose bloom">
+  <div class="halo"></div>
+  <img class="rose" id="rose" alt="A red rose slowly opening" />
+ </div>
+ <section class="message" aria-live="polite">
+  <p>Since I can't bring you a real flower right now, here’s a little virtual one to brighten your day. I hope you feel better soon, Divine. Take good care of yourself.</p>
+  <div class="signature">A wish sent across the stars</div>
+ </section>
+ <div class="tap-hint" id="hint">Touch the rose to let it bloom</div>
+</main>
+<audio id="song" preload="auto" src="see-you-again.mp3"></audio>
+<script>
+const flower=document.getElementById('flower'),song=document.getElementById('song'),rose=document.getElementById('rose');
+let started=false;
+async function bloom(){
+ if(started)return;
+ started=true;
+ // Assign the animated image only after the first touch so its bloom starts at frame one.
+ rose.src='rose_bloom.webp?start='+Date.now();
+ flower.classList.add('blooming');
+ try{song.currentTime=0;await song.play();}
+ catch(e){document.getElementById('hint').textContent='The rose is blooming; tap again if the music did not start';}
+}
+flower.addEventListener('click',bloom);
+flower.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();bloom();}});
+</script>
+</body></html>
